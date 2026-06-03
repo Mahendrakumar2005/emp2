@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AasaMedChem Inventory Demo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100">
+<div class="max-w-7xl mx-auto p-6">
+<h1 class="text-4xl font-bold text-center mb-6">AasaMedChem Inventory & Order Management Demo</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+<div class="bg-white p-4 rounded shadow"><h3>Total Products</h3><p class="text-3xl font-bold">25</p></div>
+<div class="bg-white p-4 rounded shadow"><h3>Orders</h3><p class="text-3xl font-bold">42</p></div>
+<div class="bg-white p-4 rounded shadow"><h3>Revenue</h3><p class="text-3xl font-bold">₹1,25,000</p></div>
+<div class="bg-white p-4 rounded shadow"><h3>Inventory</h3><p class="text-3xl font-bold">850 KG</p></div>
+</div>
+
+<div class="bg-white p-4 rounded shadow mb-6">
+<input id="search" class="border p-2 w-full" placeholder="Search Product..." onkeyup="renderProducts()">
+</div>
+
+<div class="grid md:grid-cols-2 gap-6">
+<div class="bg-white p-4 rounded shadow">
+<h2 class="text-2xl font-bold mb-4">Products</h2>
+<div id="products"></div>
+</div>
+
+<div class="bg-white p-4 rounded shadow">
+<h2 class="text-2xl font-bold mb-4">Create Order</h2>
+<select id="product" class="border p-2 w-full mb-3"></select>
+<input id="qty" type="number" class="border p-2 w-full mb-3" placeholder="Quantity">
+<select id="unit" class="border p-2 w-full mb-3">
+<option>g</option><option>kg</option><option>mL</option><option>L</option><option>item</option>
+</select>
+<button onclick="calculate()" class="bg-blue-600 text-white px-4 py-2 rounded">Calculate</button>
+<div id="result" class="mt-4"></div>
+<button onclick="placeOrder()" class="bg-green-600 text-white px-4 py-2 rounded mt-4">Place Order</button>
+</div>
+</div>
+
+<div class="bg-white p-4 rounded shadow mt-6">
+<h2 class="text-2xl font-bold mb-4">Orders</h2>
+<div id="orders"></div>
+</div>
+
+<div class="bg-white p-4 rounded shadow mt-6">
+<canvas id="salesChart"></canvas>
+</div>
+</div>
+
+<script>
+const products=[
+{id:1,name:"Acetone",price:0.5,unit:"g",stock:50000},
+{id:2,name:"Ethanol",price:0.2,unit:"mL",stock:120000},
+{id:3,name:"Hydrochloric Acid",price:0.4,unit:"mL",stock:90000},
+{id:4,name:"Test Tube",price:15,unit:"item",stock:500},
+{id:5,name:"Sodium Chloride",price:0.1,unit:"g",stock:30000}
+];
+
+const orders=[];
+
+function renderProducts(){
+let k=document.getElementById('search').value.toLowerCase();
+let html='';
+products.filter(p=>p.name.toLowerCase().includes(k)).forEach(p=>{
+html+=`<div class="border p-3 mb-2 rounded"><b>${p.name}</b><br>₹${p.price}/${p.unit}<br>Stock:${p.stock}</div>`;
+});
+document.getElementById('products').innerHTML=html;
+}
+
+function loadProducts(){
+document.getElementById('product').innerHTML=products.map(
+p=>`<option value="${p.id}">${p.name}</option>`
+).join('');
+}
+
+function convert(q,u){
+if(u==='kg') return q*1000;
+if(u==='L') return q*1000;
+return q;
+}
+
+function calculate(){
+const id=+document.getElementById('product').value;
+const q=+document.getElementById('qty').value;
+const u=document.getElementById('unit').value;
+const p=products.find(x=>x.id===id);
+const c=convert(q,u);
+const t=c*p.price;
+document.getElementById('result').innerHTML=`<div class="bg-blue-50 p-3 rounded">Converted: ${c}<br>Total: ₹${t.toFixed(2)}</div>`;
+}
+
+function placeOrder(){
+const id=+document.getElementById('product').value;
+const q=document.getElementById('qty').value;
+const u=document.getElementById('unit').value;
+const p=products.find(x=>x.id===id);
+orders.push({product:p.name,qty:q,unit:u});
+renderOrders();
+}
+
+function renderOrders(){
+document.getElementById('orders').innerHTML=orders.map((o,i)=>
+`<div class="border p-2 mb-2 rounded">Order #${i+1} - ${o.product} - ${o.qty} ${o.unit}</div>`
+).join('');
+}
+
+new Chart(document.getElementById('salesChart'),{
+type:'bar',
+data:{
+labels:['Jan','Feb','Mar','Apr','May'],
+datasets:[{label:'Sales',data:[12,19,8,15,22]}]
+}
+});
+
+loadProducts();
+renderProducts();
+</script>
+</body>
+</html>
